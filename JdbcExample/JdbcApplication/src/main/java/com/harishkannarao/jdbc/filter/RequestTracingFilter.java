@@ -4,6 +4,7 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import org.jspecify.annotations.NonNull;
 import org.slf4j.MDC;
 import org.springframework.web.filter.OncePerRequestFilter;
 
@@ -17,10 +18,14 @@ public class RequestTracingFilter extends OncePerRequestFilter {
 
 
     @Override
-    protected void doFilterInternal(HttpServletRequest httpServletRequest, HttpServletResponse httpServletResponse, FilterChain filterChain) throws ServletException, IOException {
-        String requestId = UUID.randomUUID().toString();
-        httpServletRequest.setAttribute(REQUEST_ID_KEY, requestId);
-        MDC.put(REQUEST_ID_KEY, requestId);
-        filterChain.doFilter(httpServletRequest, httpServletResponse);
+    protected void doFilterInternal(HttpServletRequest httpServletRequest, @NonNull HttpServletResponse httpServletResponse, FilterChain filterChain) throws ServletException, IOException {
+        try {
+					String requestId = UUID.randomUUID().toString();
+					httpServletRequest.setAttribute(REQUEST_ID_KEY, requestId);
+					MDC.put(REQUEST_ID_KEY, requestId);
+					filterChain.doFilter(httpServletRequest, httpServletResponse);
+				} finally {
+					MDC.clear();
+				}
     }
 }
