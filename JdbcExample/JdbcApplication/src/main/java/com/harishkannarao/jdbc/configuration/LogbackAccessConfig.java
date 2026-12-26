@@ -14,6 +14,7 @@ public class LogbackAccessConfig {
 		return factory -> {
 			LogbackValve valve = new LogbackValve();
 			valve.setFilename("logback-access.xml");
+			valve.setAsyncSupported(true);
 			factory.addContextValves(valve);
 		};
 	}
